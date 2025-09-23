@@ -12,11 +12,22 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["eCommerceSolution.ProductsService.csproj", "."]
-RUN dotnet restore "./eCommerceSolution.ProductsService.csproj"
+#COPY ["eCommerceSolution.ProductsService.csproj", "."]
+#RUN dotnet restore "./eCommerceSolution.ProductsService.csproj"
+COPY eCommerceSolution.ProductsService/eCommerceSolution.ProductsService.csproj eCommerceSolution.ProductsService/
+COPY BusinessLogicLayer/BusinessLogicLayer.csproj BusinessLogicLayer/
+COPY DataAccessLayer/DataAccessLayer.csproj DataAccessLayer/
+
+# Restore dependencies for the service
+RUN dotnet restore "eCommerceSolution.ProductsService/eCommerceSolution.ProductsService.csproj"
+
+
 COPY . .
-WORKDIR "/src/."
-RUN dotnet build "./eCommerceSolution.ProductsService.csproj" -c $BUILD_CONFIGURATION -o /app/build
+#WORKDIR "/src/."
+#RUN dotnet build "./eCommerceSolution.ProductsService.csproj" -c $BUILD_CONFIGURATION -o /app/build
+WORKDIR "/src/eCommerceSolution.ProductsService"
+RUN dotnet build "eCommerceSolution.ProductsService.csproj" -c $BUILD_CONFIGURATION -o /app/build
+
 
 # This stage is used to publish the service project to be copied to the final stage
 FROM build AS publish
@@ -27,4 +38,10 @@ RUN dotnet publish "./eCommerceSolution.ProductsService.csproj" -c $BUILD_CONFIG
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+ENV MYSQL_HOST=localhost
+ENV MYSQL_PASSWORD=admin
+ENV MYSQL_PORT=3306
+ENV MYSQL_DATABASE=ecommerceproductsdatabase
+ENV MYSQL_USER=root
+
 ENTRYPOINT ["dotnet", "eCommerceSolution.ProductsService.dll"]

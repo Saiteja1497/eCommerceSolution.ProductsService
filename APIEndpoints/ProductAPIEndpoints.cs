@@ -20,6 +20,8 @@ namespace eCommerceSolution.ProductsService.APIEndpoints
 
             app.MapGet("/api/products/search/product-id/{ProductID:guid}", async (Guid ProductID, IProductsService productsService) =>
             {
+                //await Task.Delay(10000)
+                //throw new NotImplementedException("This is a test argument null exception");
                 ProductResponse? product = await productsService.GetProductByCondition(temp => temp.ProductID == ProductID);
                 if (product == null)
                 {
